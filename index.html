@@ -3142,11 +3142,11 @@ function switchMode(mode, skipHash) {
 
   document.getElementById('pageTitle').textContent = '广汽本田 门店码与签到码查询';
   document.getElementById('pageHint').textContent = isCheckin
-    ? '支持搜索：门店名称 / 店代码 / 店简称'
+    ? '支持搜索：店代码 / 店简称'
     : '支持搜索：门店名称 / 店代码 / 店简称，如 志诚、DGD036、潮州';
   document.getElementById('search').value = '';
   document.getElementById('search').placeholder = isCheckin
-    ? '输入门店名称、店代码或店简称搜索签到码……'
+    ? '输入店代码或店简称搜索签到码……'
     : '输入门店名称、店代码或店简称搜索……';
 
   // 签到码入口不显示管理功能
