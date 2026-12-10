@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>广汽本田来客门店码查询</title>
+<title>广汽本田门店码与签到码查询</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -274,7 +274,7 @@
         <button type="button" class="mode-tab active" data-mode="store" role="tab" aria-selected="true">门店码</button>
         <button type="button" class="mode-tab" data-mode="checkin" role="tab" aria-selected="false">签到码</button>
       </div>
-      <h1 id="pageTitle">广汽本田 来客门店码查询</h1>
+      <h1 id="pageTitle">广汽本田 门店码与签到码查询</h1>
       <p class="hint" id="pageHint">支持搜索：门店名称 / 店代码 / 店简称，如 志诚、DGD036、潮州</p>
       <div class="search-box">
         <input type="text" id="search" placeholder="输入门店名称、店代码或店简称搜索……" autofocus>
@@ -3140,9 +3140,7 @@ function switchMode(mode, skipHash) {
     btn.setAttribute('aria-selected', active ? 'true' : 'false');
   });
 
-  document.getElementById('pageTitle').textContent = isCheckin
-    ? '广汽本田 门店签到码查询'
-    : '广汽本田 来客门店码查询';
+  document.getElementById('pageTitle').textContent = '广汽本田 门店码与签到码查询';
   document.getElementById('pageHint').textContent = isCheckin
     ? '支持搜索：门店名称 / 店代码 / 店简称'
     : '支持搜索：门店名称 / 店代码 / 店简称，如 志诚、DGD036、潮州';
