@@ -22,6 +22,34 @@
   }
   .header-inner { max-width: 1300px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
   .header-left { flex: 1; min-width: 300px; }
+  .mode-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 12px;
+    background: #f3f1ed;
+    border: 1px solid #e5e2dc;
+    border-radius: 10px;
+  }
+  .mode-tab {
+    border: none;
+    background: transparent;
+    color: #777;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 9px 26px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+  .mode-tab:hover { color: #eb641e; }
+  .mode-tab.active {
+    background: #fff;
+    color: #eb641e;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
   .header h1 { font-size: 22px; font-weight: 600; color: #222; margin-bottom: 4px; }
   .header .hint { font-size: 13px; color: #999; margin-bottom: 2px; }
   .header-right { display: flex; gap: 10px; align-items: center; }
@@ -242,8 +270,12 @@
 <div class="header">
   <div class="header-inner">
     <div class="header-left">
-      <h1>广汽本田 来客门店码查询</h1>
-      <p class="hint">支持搜索：门店名称 / 店代码 / 店简称，如 志诚、DGD036、潮州</p>
+      <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="查询入口">
+        <button type="button" class="mode-tab active" data-mode="store" role="tab" aria-selected="true">门店码</button>
+        <button type="button" class="mode-tab" data-mode="checkin" role="tab" aria-selected="false">签到码</button>
+      </div>
+      <h1 id="pageTitle">广汽本田 来客门店码查询</h1>
+      <p class="hint" id="pageHint">支持搜索：门店名称 / 店代码 / 店简称，如 志诚、DGD036、潮州</p>
       <div class="search-box">
         <input type="text" id="search" placeholder="输入门店名称、店代码或店简称搜索……" autofocus>
         <span class="count">共 <strong id="total">0</strong> 家门店</span>
@@ -3012,6 +3044,9 @@ let isLoggedIn = false;
 let pendingFile = null;
 let batchMode = false;
 let selectedIds = new Set();
+let currentMode = 'store'; // store | checkin
+let checkinStores = [];
+let checkinLoaded = false;
 
 // ===== Merge into display list =====
 function getAllStores() {
@@ -3047,9 +3082,20 @@ function init() {
   }
 }
 
+function getActiveStores() {
+  return currentMode === 'checkin' ? checkinStores : getAllStores();
+}
+
 function refreshGrid() {
-  var all = getAllStores();
+  var all = getActiveStores();
   document.getElementById('total').textContent = all.length;
+  // 空状态文案按入口区分
+  var emptyP = document.querySelector('#empty p');
+  if (emptyP) {
+    emptyP.textContent = (currentMode === 'checkin' && all.length === 0)
+      ? '暂无门店签到码，添加后会在这里展示'
+      : '未找到匹配的门店，试试其他关键词';
+  }
   // Re-apply current search
   var q = document.getElementById('search').value.trim().toLowerCase();
   var filtered = q ? all.filter(function(s) {
@@ -3058,6 +3104,75 @@ function refreshGrid() {
         || (s.short || '').toLowerCase().includes(q);
   }) : all;
   renderGrid(filtered);
+}
+
+// ===== 入口切换：门店码 / 签到码 =====
+function loadCheckinData() {
+  fetch('checkin/data.json', { cache: 'no-store' })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      checkinStores = (Array.isArray(data) ? data : []).map(function(s) {
+        s.type = 'checkin';
+        return s;
+      });
+      checkinLoaded = true;
+      if (currentMode === 'checkin') refreshGrid();
+    })
+    .catch(function(err) {
+      console.error('Failed to load check-in data:', err);
+      checkinStores = [];
+      checkinLoaded = true;
+      if (currentMode === 'checkin') refreshGrid();
+    });
+}
+
+function switchMode(mode, skipHash) {
+  mode = mode === 'checkin' ? 'checkin' : 'store';
+  currentMode = mode;
+  var isCheckin = mode === 'checkin';
+
+  document.querySelectorAll('.mode-tab').forEach(function(btn) {
+    var active = btn.getAttribute('data-mode') === mode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+
+  document.getElementById('pageTitle').textContent = isCheckin
+    ? '广汽本田 门店签到码查询'
+    : '广汽本田 来客门店码查询';
+  document.getElementById('pageHint').textContent = isCheckin
+    ? '支持搜索：门店名称 / 店代码 / 店简称'
+    : '支持搜索：门店名称 / 店代码 / 店简称，如 志诚、DGD036、潮州';
+  document.getElementById('search').value = '';
+  document.getElementById('search').placeholder = isCheckin
+    ? '输入门店名称、店代码或店简称搜索签到码……'
+    : '输入门店名称、店代码或店简称搜索……';
+
+  // 签到码入口不显示管理功能
+  document.getElementById('headerRight').style.display = isCheckin ? 'none' : '';
+  if (isCheckin) {
+    batchMode = false;
+    selectedIds.clear();
+    document.getElementById('batchBar').classList.remove('active');
+    document.getElementById('deletedBanner').classList.remove('active');
+  } else {
+    updateLoginUI();
+    updateDeletedBanner();
+  }
+
+  if (!skipHash) {
+    if (isCheckin) {
+      history.replaceState(null, '', '#checkin');
+    } else {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  }
+
+  if (isCheckin && !checkinLoaded) {
+    loadCheckinData();
+  } else {
+    refreshGrid();
+  }
 }
 
 // ===== Login =====
@@ -3387,13 +3502,22 @@ uploadArea.addEventListener('drop', function(e) {
 // ===== Render =====
 document.getElementById('search').addEventListener('input', function(e) {
   var q = e.target.value.trim().toLowerCase();
-  var all = getAllStores();
+  var all = getActiveStores();
   var filtered = q ? all.filter(function(s) {
     return (s.name || '').toLowerCase().includes(q)
         || (s.code || '').toLowerCase().includes(q)
         || (s.short || '').toLowerCase().includes(q);
   }) : all;
   renderGrid(filtered);
+});
+
+document.getElementById('modeTabs').addEventListener('click', function(e) {
+  var btn = e.target.closest('.mode-tab');
+  if (btn) switchMode(btn.getAttribute('data-mode'));
+});
+
+window.addEventListener('hashchange', function() {
+  switchMode(location.hash === '#checkin' ? 'checkin' : 'store', true);
 });
 
 function renderGrid(list) {
@@ -3411,23 +3535,25 @@ function renderGrid(list) {
     var metaHtml = '';
     if (code) metaHtml += '<span class="tag tag-code">' + esc(code) + '</span>';
     if (short) metaHtml += '<span class="tag tag-short">' + esc(short) + '</span>';
-    var deleteBtn = (isLoggedIn && isLocal)
+    var canManage = isLoggedIn && isLocal && currentMode !== 'checkin';
+    var deleteBtn = canManage
       ? '<button class="btn btn-delete" data-del-idx="' + idx + '">删除</button>'
       : '';
-    var editBtn = (isLoggedIn && isLocal)
+    var editBtn = canManage
       ? '<button class="btn btn-edit" data-edit-idx="' + idx + '">编辑</button>'
       : '';
-    var checkboxHtml = (isLoggedIn && batchMode)
+    var checkboxHtml = (canManage && batchMode)
       ? '<input type="checkbox" class="card-checkbox" data-sel-id="' + esc(storeId) + '" ' + (selectedIds.has(storeId) ? 'checked' : '') + '>'
       : '';
-    var batchClasses = (isLoggedIn && batchMode) ? ' batch-mode' : '';
-    if (batchMode && selectedIds.has(storeId)) batchClasses += ' batch-selected';
-    var previewBtn = (isLoggedIn && batchMode)
+    var batchClasses = (canManage && batchMode) ? ' batch-mode' : '';
+    if (canManage && batchMode && selectedIds.has(storeId)) batchClasses += ' batch-selected';
+    var previewBtn = (canManage && batchMode)
       ? ''
       : '<button class="btn btn-preview" data-prev-idx="' + idx + '" data-prev-type="store">预览</button>';
-    var downloadBtn = (isLoggedIn && batchMode)
+    var downloadName = (short || s.name) + (s.type === 'checkin' ? '_签到码.png' : '.png');
+    var downloadBtn = (canManage && batchMode)
       ? ''
-      : '<a class="btn btn-download" href="' + esc(imgSrc) + '" download="' + esc(short || s.name) + '.png">下载</a>';
+      : '<a class="btn btn-download" href="' + esc(imgSrc) + '" download="' + esc(downloadName) + '">下载</a>';
     // 门店码卡片（独立）
     var storeCard = '<div class="card' + (isCustom ? ' custom' : '') + batchClasses + '" data-store-id="' + esc(storeId) + '" data-idx="' + idx + '">'
       + checkboxHtml
@@ -3540,6 +3666,7 @@ function bindCardEvents() {
 function openModalDirect(s, type) {
   type = type || 'store';
   var isStaff = (type === 'staff') && !!s.staff;
+  var isCheckin = s.type === 'checkin';
   var name = s.name || '';
   var code = s.code || '';
   var short = s.short || '';
@@ -3550,12 +3677,13 @@ function openModalDirect(s, type) {
   if (code) meta.push('店代码: ' + code);
   if (short) meta.push('店简称: ' + short);
   if (isStaff) meta.push('职人码');
+  if (isCheckin) meta.push('签到码');
   document.getElementById('modalMeta').textContent = meta.join('  |  ');
   document.getElementById('modalImg').src = imgSrc;
   var a = document.getElementById('modalDownload');
   a.href = imgSrc;
-  a.download = (short || name) + (isStaff ? '_职人码.png' : '.png');
-  a.textContent = isStaff ? '下载职人码' : '下载门店码';
+  a.download = (short || name) + (isStaff ? '_职人码.png' : (isCheckin ? '_签到码.png' : '.png'));
+  a.textContent = isCheckin ? '下载签到码' : (isStaff ? '下载职人码' : '下载门店码');
   // 单一码展示，隐藏组合用的职人码区
   document.getElementById('modalStaffWrap').style.display = 'none';
   document.getElementById('modal').classList.add('active');
@@ -3593,6 +3721,7 @@ function esc(s) {
 
 // Start
 init();
+if (location.hash === '#checkin') switchMode('checkin', true);
 </script>
 </body>
 </html>
