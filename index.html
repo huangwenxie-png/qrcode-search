@@ -3045,8 +3045,8 @@ let pendingFile = null;
 let batchMode = false;
 let selectedIds = new Set();
 let currentMode = 'store'; // store | checkin
-let checkinStores = [];
-let checkinLoaded = false;
+let checkinStores = []; // 可由 checkin/data.json 在后台预取更新，切换时不等待网络
+let checkinLoaded = true;
 
 // ===== Merge into display list =====
 function getAllStores() {
@@ -3062,6 +3062,9 @@ function getAllStores() {
 function init() {
   isLoggedIn = sessionStorage.getItem('qr_logged_in') === '1';
   updateLoginUI();
+
+  // 提前预取签到码数据，避免第一次点击「签到码」时才请求导致卡顿
+  loadCheckinData();
 
   if (isLocal) {
     // Load deleted list from server
@@ -3168,11 +3171,8 @@ function switchMode(mode, skipHash) {
     }
   }
 
-  if (isCheckin && !checkinLoaded) {
-    loadCheckinData();
-  } else {
-    refreshGrid();
-  }
+  // 立即切换展示，不等待网络；签到码数据在页面加载时已后台预取
+  refreshGrid();
 }
 
 // ===== Login =====
