@@ -263,14 +263,147 @@
   .edit-modal .btn-row { display: flex; gap: 12px; margin-top: 8px; }
   .edit-modal .btn-row .btn { flex: 1; justify-content: center; padding: 10px; }
 
+  /* 一级入口：先选择门店码 / 签到码 */
+  .route-hidden { display: none !important; }
+  .gate-screen { display: none; min-height: 100vh; background: var(--bg, #f5f4f1); }
+  .gate-screen.active { display: block; }
+  .gate-topbar {
+    height: 64px; background: #fff; border-bottom: 1px solid #e8e6e2;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; position: sticky; top: 0; z-index: 100;
+  }
+  .gate-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #222; }
+  .gate-brand-mark {
+    width: 30px; height: 30px; border-radius: 8px; background: #eb641e; color: #fff;
+    display: grid; place-items: center; font-size: 15px; box-shadow: 0 4px 10px rgba(235,100,30,.22);
+  }
+  .gate-top-note { font-size: 12px; color: #999; }
+  .gate-wrap {
+    min-height: calc(100vh - 64px); display: grid; place-items: center; padding: 48px 24px 64px;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(235,100,30,.08), transparent 30%),
+      radial-gradient(circle at 85% 85%, rgba(235,100,30,.05), transparent 28%),
+      #f5f4f1;
+  }
+  .gate-inner { width: min(920px, 100%); text-align: center; }
+  .gate-eyebrow {
+    display: inline-flex; align-items: center; gap: 7px; color: #d45a1b; background: #fff;
+    border: 1px solid #f1d9cb; border-radius: 999px; padding: 7px 13px; font-size: 12px;
+    font-weight: 600; margin-bottom: 18px;
+  }
+  .gate-eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #eb641e; }
+  .gate-title { font-size: clamp(28px, 4vw, 42px); line-height: 1.25; color: #222; font-weight: 700; margin-bottom: 12px; }
+  .gate-sub { color: #77736e; font-size: 16px; line-height: 1.7; margin-bottom: 38px; }
+  .gate-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; text-align: left; }
+  .gate-choice {
+    background: #fff; border: 1px solid #e8e6e2; border-radius: 18px; padding: 30px;
+    box-shadow: 0 8px 26px rgba(50,42,34,.05); transition: transform .18s, box-shadow .18s, border-color .18s;
+    position: relative; overflow: hidden;
+  }
+  .gate-choice::after {
+    content: ""; position: absolute; width: 130px; height: 130px; border-radius: 50%;
+    right: -48px; top: -48px; background: #fff3eb;
+  }
+  .gate-choice:hover { transform: translateY(-4px); border-color: #f1b18c; box-shadow: 0 16px 38px rgba(50,42,34,.10); }
+  .gate-choice-icon {
+    width: 58px; height: 58px; border-radius: 15px; display: grid; place-items: center;
+    background: #fff3eb; color: #eb641e; margin-bottom: 22px; position: relative; z-index: 1;
+  }
+  .gate-choice-icon svg { width: 30px; height: 30px; }
+  .gate-choice h2 { font-size: 24px; color: #222; margin-bottom: 8px; }
+  .gate-choice p { color: #817d77; font-size: 14px; line-height: 1.7; min-height: 48px; }
+  .gate-choice-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-top: 24px; padding-top: 20px; border-top: 1px solid #f0eeea;
+  }
+  .gate-choice-count { color: #999; font-size: 13px; }
+  .gate-choice-count strong { color: #eb641e; font-size: 18px; margin-right: 3px; }
+  .gate-choice-btn {
+    border: none; background: #eb641e; color: #fff; border-radius: 9px; padding: 11px 18px;
+    font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px;
+    transition: background .15s;
+  }
+  .gate-choice-btn:hover { background: #d45a1b; }
+  .gate-note { margin-top: 26px; color: #aaa59f; font-size: 12px; line-height: 1.7; }
+  .route-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .route-back { border: none; background: transparent; color: #777; padding: 4px 0; font-size: 13px; }
+  .route-back:hover { color: #eb641e; }
+  .current-type {
+    display: inline-flex; align-items: center; gap: 7px; background: #fff3eb; color: #d45a1b;
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+  }
+  .current-type::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #eb641e; }
+
+  @media (max-width: 720px) {
+    .gate-topbar { height: 58px; padding: 0 18px; }
+    .gate-brand { font-size: 14px; }
+    .gate-top-note { display: none; }
+    .gate-wrap { min-height: calc(100vh - 58px); padding: 34px 18px 46px; }
+    .gate-title { font-size: 29px; }
+    .gate-sub { font-size: 14px; margin-bottom: 26px; }
+    .gate-choices { grid-template-columns: 1fr; gap: 14px; }
+    .gate-choice { padding: 23px; border-radius: 15px; }
+    .gate-choice-icon { width: 50px; height: 50px; margin-bottom: 16px; }
+    .gate-choice h2 { font-size: 21px; }
+    .gate-choice p { min-height: auto; }
+    .gate-choice-meta { margin-top: 18px; padding-top: 16px; }
+    .route-bar { margin-bottom: 8px; }
+  }
 </style>
 </head>
 <body>
 
-<div class="header">
+<div class="gate-screen active" id="gateScreen">
+  <div class="gate-topbar">
+    <div class="gate-brand"><span class="gate-brand-mark">H</span>广汽本田 · 二维码查询</div>
+    <span class="gate-top-note">先选码类型，再查询下载</span>
+  </div>
+  <section class="gate-wrap">
+    <div class="gate-inner">
+      <div class="gate-eyebrow">请选择二维码类型</div>
+      <h1 class="gate-title">广汽本田门店码与签到码查询</h1>
+      <p class="gate-sub">先选择你要查询的码，再按门店名称或店代码查找并下载。</p>
+      <div class="gate-choices">
+        <article class="gate-choice">
+          <div class="gate-choice-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/>
+            </svg>
+          </div>
+          <h2>门店码</h2>
+          <p>查询并下载门店二维码，用于门店扫码入口、宣传物料等场景。</p>
+          <div class="gate-choice-meta">
+            <span class="gate-choice-count"><strong id="gateStoreCount">439</strong>家门店</span>
+            <button class="gate-choice-btn" type="button" onclick="switchMode('store')">查询门店码 <span>→</span></button>
+          </div>
+        </article>
+        <article class="gate-choice">
+          <div class="gate-choice-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/><path d="m8 14 2.2 2.2L16 12"/>
+            </svg>
+          </div>
+          <h2>签到码</h2>
+          <p>查询并下载签到二维码，用于活动签到、门店打卡等场景。</p>
+          <div class="gate-choice-meta">
+            <span class="gate-choice-count"><strong id="gateCheckinCount">375</strong>家门店</span>
+            <button class="gate-choice-btn" type="button" onclick="switchMode('checkin')">查询签到码 <span>→</span></button>
+          </div>
+        </article>
+      </div>
+      <p class="gate-note">选择后会进入对应二维码列表，可随时返回重新选择。</p>
+    </div>
+  </section>
+</div>
+
+<div class="header route-hidden" id="mainHeader">
   <div class="header-inner">
     <div class="header-left">
-      <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="查询入口">
+      <div class="route-bar">
+        <button class="route-back" type="button" onclick="showGate()">← 返回重新选择</button>
+        <span class="current-type" id="currentType">门店码</span>
+      </div>
+      <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="查询入口" style="display:none">
         <button type="button" class="mode-tab active" data-mode="store" role="tab" aria-selected="true">门店码</button>
         <button type="button" class="mode-tab" data-mode="checkin" role="tab" aria-selected="false">签到码</button>
       </div>
@@ -287,7 +420,7 @@
   </div>
 </div>
 
-<div class="container">
+<div class="container route-hidden" id="listContainer">
   <div class="deleted-banner" id="deletedBanner">
     <span id="deletedInfo"></span>
     <button class="btn-restore" onclick="restoreAll()">恢复全部已删门店</button>
@@ -3110,6 +3243,10 @@ function getActiveStores() {
 function refreshGrid() {
   var all = getActiveStores();
   document.getElementById('total').textContent = all.length;
+  var gateStoreCount = document.getElementById('gateStoreCount');
+  var gateCheckinCount = document.getElementById('gateCheckinCount');
+  if (gateStoreCount) gateStoreCount.textContent = getAllStores().length;
+  if (gateCheckinCount) gateCheckinCount.textContent = checkinStores.length;
   // 空状态文案按入口区分
   var emptyP = document.querySelector('#empty p');
   if (emptyP) {
@@ -3137,6 +3274,8 @@ function loadCheckinData() {
         return s;
       });
       checkinLoaded = true;
+      var gateCheckinCount = document.getElementById('gateCheckinCount');
+      if (gateCheckinCount) gateCheckinCount.textContent = checkinStores.length;
       if (currentMode === 'checkin') refreshGrid();
     })
     .catch(function(err) {
@@ -3151,6 +3290,11 @@ function switchMode(mode, skipHash) {
   mode = mode === 'checkin' ? 'checkin' : 'store';
   currentMode = mode;
   var isCheckin = mode === 'checkin';
+
+  document.getElementById('gateScreen').classList.remove('active');
+  document.getElementById('mainHeader').classList.remove('route-hidden');
+  document.getElementById('listContainer').classList.remove('route-hidden');
+  document.getElementById('currentType').textContent = isCheckin ? '签到码' : '门店码';
 
   document.querySelectorAll('.mode-tab').forEach(function(btn) {
     var active = btn.getAttribute('data-mode') === mode;
@@ -3180,15 +3324,24 @@ function switchMode(mode, skipHash) {
   }
 
   if (!skipHash) {
-    if (isCheckin) {
-      history.replaceState(null, '', '#checkin');
-    } else {
-      history.replaceState(null, '', location.pathname + location.search);
-    }
+    history.replaceState(null, '', isCheckin ? '#checkin' : '#store');
   }
 
   // 立即切换展示，不等待网络；签到码数据在页面加载时已后台预取
   refreshGrid();
+  window.scrollTo(0, 0);
+}
+
+function showGate() {
+  batchMode = false;
+  selectedIds.clear();
+  document.getElementById('batchBar').classList.remove('active');
+  document.getElementById('deletedBanner').classList.remove('active');
+  document.getElementById('gateScreen').classList.add('active');
+  document.getElementById('mainHeader').classList.add('route-hidden');
+  document.getElementById('listContainer').classList.add('route-hidden');
+  history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, 0);
 }
 
 // ===== Login =====
@@ -3533,7 +3686,13 @@ document.getElementById('modeTabs').addEventListener('click', function(e) {
 });
 
 window.addEventListener('hashchange', function() {
-  switchMode(location.hash === '#checkin' ? 'checkin' : 'store', true);
+  if (location.hash === '#checkin') {
+    switchMode('checkin', true);
+  } else if (location.hash === '#store') {
+    switchMode('store', true);
+  } else {
+    showGate();
+  }
 });
 
 function renderGrid(list) {
@@ -3737,7 +3896,13 @@ function esc(s) {
 
 // Start
 init();
-if (location.hash === '#checkin') switchMode('checkin', true);
+if (location.hash === '#checkin') {
+  switchMode('checkin', true);
+} else if (location.hash === '#store') {
+  switchMode('store', true);
+} else {
+  showGate();
+}
 </script>
 </body>
 </html>
